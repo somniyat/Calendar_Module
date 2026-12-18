@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { escapeHtml as esc } from '../core/dom';
+
 function ensurePopup() {
   let popup = document.querySelector('.ec-popup-overlay');
   if (popup) return popup;
@@ -21,51 +23,51 @@ function toDatetimeLocalValue(value) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-function defaultFormMarkup(context, resources, isTimeline) {
+function defaultFormMarkup(context, resources, isTimeline, t, fallbackColor) {
   const isEdit = context.mode === 'edit';
   const selectedResourceId = context.resourceId || resources[0]?._id || '';
 
   return `
     <form class="ec-popup-form" data-ec-form>
-      <h3 class="ec-popup-title">${isEdit ? 'Edit event' : 'Create event'}</h3>
+      <h3 class="ec-popup-title">${esc(isEdit ? t.edit : t.create)}</h3>
 
       <label class="ec-popup-field">
-        <span>Title</span>
-        <input name="title" type="text" value="${context.event?.title || ''}" placeholder="Event title" required />
+        <span>${esc(t.title)}</span>
+        <input name="title" type="text" value="${esc(context.event?.title)}" placeholder="${esc(t.titlePlaceholder)}" required />
       </label>
 
       <div class="ec-popup-grid">
         <label class="ec-popup-field">
-          <span>Start</span>
+          <span>${esc(t.start)}</span>
           <input name="start" type="datetime-local" value="${toDatetimeLocalValue(context.event?.start || context.date)}" required />
         </label>
 
         <label class="ec-popup-field">
-          <span>End</span>
-          <input name="end" type="datetime-local" value="${toDatetimeLocalValue(context.event?.end || new Date((context.date || new Date()).getTime() + 60 * 60 * 1000))}" required />
+          <span>${esc(t.end)}</span>
+          <input name="end" type="datetime-local" value="${toDatetimeLocalValue(context.event?.end || context.end || new Date((context.date || new Date()).getTime() + 60 * 60 * 1000))}" required />
         </label>
       </div>
 
       <label class="ec-popup-field">
-        <span>Resource</span>
+        <span>${esc(t.resource)}</span>
         <select name="resourceId" ${isTimeline ? '' : 'disabled'}>
           ${resources.length
-            ? resources.map(r => `<option value="${r._id}" ${r._id === selectedResourceId ? 'selected' : ''}>${r._label}</option>`).join('')
-            : '<option value="">No resource</option>'}
+            ? resources.map(r => `<option value="${esc(r._id)}" ${r._id === String(selectedResourceId) ? 'selected' : ''}>${esc(r._label)}</option>`).join('')
+            : `<option value="">${esc(t.noResource)}</option>`}
         </select>
       </label>
 
       <label class="ec-popup-field">
-        <span>Color</span>
-        <input name="color" type="color" value="${context.event?.color || '#3b82f6'}" />
+        <span>${esc(t.color)}</span>
+        <input name="color" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(context.event?.color || '') ? context.event.color : fallbackColor)}" />
       </label>
 
       <p class="ec-popup-error" hidden></p>
 
       <div class="ec-popup-actions">
-        ${isEdit ? '<button type="button" class="ec-btn ec-btn-danger" data-ec-action="delete">Delete</button>' : ''}
-        <button type="button" class="ec-btn" data-ec-action="cancel">Cancel</button>
-        <button type="submit" class="ec-btn ec-btn-primary" data-ec-action="${isEdit ? 'update' : 'save'}">${isEdit ? 'Update' : 'Save'}</button>
+        ${isEdit ? '<button type="button" class="ec-btn ec-btn-danger" data-ec-action="delete">' + esc(t.delete) + '</button>' : ''}
+        <button type="button" class="ec-btn" data-ec-action="cancel">${esc(t.cancel)}</button>
+        <button type="submit" class="ec-btn ec-btn-primary" data-ec-action="${isEdit ? 'update' : 'save'}">${esc(isEdit ? t.update : t.save)}</button>
       </div>
     </form>
   `;
@@ -118,19 +120,19 @@ export default function popupPlugin(calendar) {
 
   function validatePayload(data) {
     if (!data.title) {
-      setError('Title is required.');
+      setError(calendar.texts.form.titleRequired);
       return false;
     }
     if (!(data.start instanceof Date) || Number.isNaN(data.start.getTime())) {
-      setError('Start date is invalid.');
+      setError(calendar.texts.form.startInvalid);
       return false;
     }
     if (!(data.end instanceof Date) || Number.isNaN(data.end.getTime())) {
-      setError('End date is invalid.');
+      setError(calendar.texts.form.endInvalid);
       return false;
     }
     if (!(data.start < data.end)) {
-      setError('End must be after start.');
+      setError(calendar.texts.form.endBeforeStart);
       return false;
     }
     setError('');
@@ -142,6 +144,7 @@ export default function popupPlugin(calendar) {
       mode,
       event: partial.event,
       date: partial.date,
+      end: partial.end,
       resourceId: partial.resourceId || null,
       close,
       save: (data) => {
@@ -154,18 +157,18 @@ export default function popupPlugin(calendar) {
         close();
       },
       update: (data) => {
-        if (!baseContext.event?.id) return;
+        if (!baseContext.event) return;
         const payload = data || getFormPayload();
         if (!validatePayload(payload)) return;
-        calendar.updateEvent(baseContext.event.id, {
+        calendar._changeEvent(baseContext.event, {
           ...payload,
           resourceId: calendar.mode === 'timeline' ? payload.resourceId : (payload.resourceId || null),
         });
         close();
       },
       delete: () => {
-        if (!baseContext.event?.id) return;
-        calendar.removeEvent(baseContext.event.id);
+        if (!baseContext.event) return;
+        baseContext.event.remove();
         close();
       },
     };
@@ -182,10 +185,10 @@ export default function popupPlugin(calendar) {
       if (customOutput) {
         body.appendChild(customOutput);
       } else {
-        body.innerHTML = defaultFormMarkup(context, resources, calendar.mode === 'timeline');
+        body.innerHTML = defaultFormMarkup(context, resources, calendar.mode === 'timeline', calendar.texts.form, '#3b82f6');
       }
     } else {
-      body.innerHTML = defaultFormMarkup(context, resources, calendar.mode === 'timeline');
+      body.innerHTML = defaultFormMarkup(context, resources, calendar.mode === 'timeline', calendar.texts.form, '#3b82f6');
     }
 
     const resourceInput = body.querySelector('[name="resourceId"], [name="resource"]');
@@ -204,9 +207,10 @@ export default function popupPlugin(calendar) {
     if (action === 'cancel' || action === 'close') currentContext.close();
   }
 
-  function open(date = new Date(), resourceId = '') {
+  function open(date = new Date(), resourceId = '', end = null) {
     currentContext = createContext('create', {
       date: new Date(date),
+      end,
       resourceId: resourceId || null,
     });
     renderForm(currentContext);
@@ -242,12 +246,8 @@ export default function popupPlugin(calendar) {
   calendar.popupApi = { open, openEvent, close };
 
   return {
-    bind(root) {
-      root.querySelectorAll('[data-action="open-popup"]').forEach(btn => {
-        btn.onclick = () => open();
-      });
-    },
     destroy() {
+      calendar.popupApi = null;
       overlay.remove();
     },
   };

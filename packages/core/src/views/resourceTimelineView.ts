@@ -46,10 +46,10 @@ export default function resourceTimelineView(calendar) {
   const { viewStart, viewEnd, slotDurationMinutes } = resolveRange(currentDate, currentView, options);
   const slotWidth = currentView === 'resourceTimelineDay' ? 92 : currentView === 'resourceTimelineWeek' ? 42 : 72;
 
-  const slots = buildAxis(viewStart, addDays(viewEnd, currentView === 'resourceTimelineMonth' ? 1 : 0), slotDurationMinutes, currentView, options.locale);
+  const slots = buildAxis(viewStart, viewEnd, slotDurationMinutes, currentView, options.locale);
   const timelineWidth = Math.max(slots.length * slotWidth, currentView === 'resourceTimelineWeek' ? 2400 : 0);
   const events = eventModel.inRange(viewStart, viewEnd);
-  const resourceHeaderLabel = options.resourceAreaHeaderContent || 'Rooms';
+  const resourceHeaderLabel = options.resourceAreaHeaderContent || calendar.texts.resources;
 
   const positioned = layoutEvents({
     events,

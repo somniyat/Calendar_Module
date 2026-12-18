@@ -16,6 +16,14 @@ export default {
             file: 'dist/easycal.esm.js',
             format: 'esm',
             sourcemap: true
+        },
+        {
+            // For a plain <script src>: defines window.EasyCal.
+            file: 'dist/easycal.global.js',
+            format: 'iife',
+            name: 'EasyCal',
+            exports: 'default',
+            sourcemap: true
         }
     ],
     plugins: [

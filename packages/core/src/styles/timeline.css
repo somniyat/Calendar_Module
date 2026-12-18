@@ -92,7 +92,7 @@
   pointer-events: none;
 }
 
-.ec-event {
+.ec-events-layer .ec-event {
   position: absolute;
   height: 22px;
   border-radius: 6px;
@@ -105,9 +105,9 @@
   pointer-events: auto;
 }
 
-.ec-event-compact { opacity: .86; }
+.ec-events-layer .ec-event-compact { opacity: .86; }
 
-.ec-event-title { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ec-events-layer .ec-event-title { display: block; overflow: hidden; text-overflow: ellipsis; }
 
 .ec-resize-handle {
   position: absolute;

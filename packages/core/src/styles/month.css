@@ -1,28 +1,46 @@
-.ec-month-weekdays,
-.ec-month-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
+.ec-month-view { display: flex; flex-direction: column; min-height: 100%; }
+.ec-month-weekdays { display: flex; background: var(--ec-bg); border-bottom: 1px solid var(--ec-border); }
+.ec-day-columns { display: grid; flex: 1 1 0; min-width: 0; }
+.ec-col-header { padding: 8px 4px; text-align: center; font-size: .78rem; font-weight: 600; color: var(--ec-text-muted); border-inline-start: 1px solid var(--ec-border); overflow: hidden; text-overflow: ellipsis; }
+.ec-month-view > .ec-month-weekdays > .ec-day-columns > .ec-col-header:first-child { border-inline-start: 0; }
+.ec-col-header.ec-today { color: var(--ec-accent); }
 
-.ec-month-weekdays > div {
-  text-align: center;
-  font-size: 0.75rem;
-  color: #64748b;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--ec-border);
-  background: #fff;
-}
+.ec-month-grid { display: flex; flex-direction: column; flex: 1 1 auto; }
+.ec-week { display: flex; flex: 1 0 auto; min-height: 100px; border-bottom: 1px solid var(--ec-border); }
+.ec-week:last-child { border-bottom: 0; }
+/* dayMaxEvents: true needs rows of equal, known height. */
+.ec-fit-rows .ec-week { flex: 1 1 0; min-height: 72px; overflow: hidden; }
+.ec-auto-height .ec-fit-rows .ec-week { flex: none; height: 130px; }
+.ec-week-cell { flex: none; width: 44px; padding: 6px 2px; text-align: center; font-size: .72rem; color: var(--ec-text-muted); background: var(--ec-bg-soft); border-inline-end: 1px solid var(--ec-border); }
 
-.ec-month-cell {
-  min-height: 110px;
-  border-right: 1px solid var(--ec-border);
-  border-bottom: 1px solid var(--ec-border);
-  padding: 6px;
-    background: #fff;
-    cursor: pointer;
-}
+.ec-day-row { position: relative; flex: 1 1 0; min-width: 0; }
+.ec-day-cells, .ec-day-highlights { position: absolute; inset: 0; display: grid; }
+.ec-day-highlights { pointer-events: none; }
+.ec-day-highlights > * { grid-row: 1; }
+.ec-month-cell { border-inline-start: 1px solid var(--ec-border); background: var(--ec-bg); min-width: 0; }
+.ec-month-cell:first-child { border-inline-start: 0; }
+.ec-month-cell.ec-muted { background: var(--ec-bg-soft); }
+.ec-month-cell.ec-non-business { background: #f1f5f9; }
+.ec-month-cell.ec-today { background: var(--ec-today-bg); }
+.ec-month-cell.ec-disabled { background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 6px, #e8edf3 6px, #e8edf3 12px); }
+.ec-month-cell.ec-blank { background: var(--ec-bg-soft); }
 
-.ec-month-cell.ec-muted { background: #f8fafc; }
-.ec-month-cell.ec-today { background: #eef2ff; }
-.ec-month-date { font-size: 0.75rem; color: #475569; margin-bottom: 6px; }
-.ec-more { font-size: 0.7rem; color: #64748b; }
+/* Above the cells, but only the events and links of this layer catch the pointer. */
+.ec-day-front { position: relative; display: grid; grid-auto-rows: auto; align-content: start; row-gap: 2px; padding-bottom: 4px; pointer-events: none; }
+.ec-day-front > .ec-event, .ec-day-front > .ec-more, .ec-month-date > * { pointer-events: auto; }
+.ec-day-front > .ec-event.ec-event-start { margin-inline-start: 3px; }
+.ec-day-front > .ec-event.ec-event-end { margin-inline-end: 3px; }
+.ec-day-front > .ec-event:not(.ec-event-start) { border-start-start-radius: 0; border-end-start-radius: 0; }
+.ec-day-front > .ec-event:not(.ec-event-end) { border-start-end-radius: 0; border-end-end-radius: 0; }
+.ec-day-front > .ec-more { margin-inline-start: 3px; }
+.ec-month-date { padding: 4px 6px 2px; text-align: end; font-size: .78rem; color: var(--ec-text); min-height: 4px; }
+.ec-month-date.ec-muted { color: #94a3b8; }
+.ec-month-date.ec-today { color: var(--ec-accent); font-weight: 700; }
+
+.ec-multimonth { display: grid; gap: 20px; padding: 16px; grid-template-columns: repeat(auto-fit, minmax(max(var(--ec-multimonth-min), calc((100% - (var(--ec-multimonth-columns) - 1) * 20px) / var(--ec-multimonth-columns))), 1fr)); }
+.ec-multimonth-title { margin: 0 0 8px; text-align: center; font-size: 1rem; font-weight: 700; }
+.ec-multimonth-title::first-letter { text-transform: uppercase; }
+.ec-multimonth .ec-month-view { border: 1px solid var(--ec-border); min-height: 0; }
+.ec-multimonth .ec-week { min-height: 52px; }
+.ec-multimonth .ec-fit-rows .ec-week { flex: none; height: 64px; }
+.ec-multimonth .ec-sticky { position: static; }

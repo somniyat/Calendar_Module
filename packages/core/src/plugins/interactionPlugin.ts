@@ -1,6 +1,7 @@
 // @ts-nocheck
-import { MS } from '../core/timeUtils';
+import { formatIso, MS } from '../core/timeUtils';
 
+/** Interactions of the resource timeline. The other views are handled by pointerPlugin. */
 export default function interactionPlugin(calendar) {
   function parseCell(cell) {
     return {
@@ -10,32 +11,13 @@ export default function interactionPlugin(calendar) {
   }
 
   function bindCellClicks(root) {
-    root.querySelectorAll('.ec-grid-cell, [data-date]').forEach(cell => {
-      if (cell.closest('.ec-event')) return;
-      if (cell.classList.contains('ec-time-slot') || cell.classList.contains('ec-timegrid-col-head')) return;
+    root.querySelectorAll('.ec-grid-cell').forEach(cell => {
       cell.onclick = e => {
         const { date, resourceId } = parseCell(cell);
         const resource = calendar.resourceModel.byId(resourceId);
         const payload = { date, resourceId: resourceId || null, resource, el: cell, jsEvent: e };
-        calendar.options.dateClick?.(payload);
-        calendar.options.onDateClick?.(payload);
-        if (calendar.popupApi) calendar.popupApi.open(date, resourceId);
-      };
-    });
-  }
-
-  function bindEventClicks(root) {
-    root.querySelectorAll('.ec-event').forEach(el => {
-      el.onclick = e => {
-        e.stopPropagation();
-        const event = calendar.eventModel.byId(el.dataset.eventId);
-        if (event) {
-          const resource = calendar.resourceModel.byId(event.resourceId);
-          const payload = { event, resourceId: event.resourceId || null, resource, el, jsEvent: e };
-          calendar.options.eventClick?.(payload);
-          calendar.options.onEventClick?.(payload);
-          calendar.popupApi?.openEvent(event);
-        }
+        calendar._emit('dateClick', { ...payload, dateStr: formatIso(date), allDay: false, dayEl: cell, view: calendar.view });
+        if (!e.defaultPrevented) calendar.popupApi?.open(date, resourceId);
       };
     });
   }
@@ -45,7 +27,7 @@ export default function interactionPlugin(calendar) {
 
     root.querySelectorAll('.ec-event').forEach(el => {
       el.ondragstart = ev => {
-        ev.dataTransfer.setData('event-id', el.dataset.eventId);
+        ev.dataTransfer.setData('event-id', el.dataset.eventUid);
       };
     });
 
@@ -54,12 +36,13 @@ export default function interactionPlugin(calendar) {
       cell.ondrop = e => {
         e.preventDefault();
         const id = e.dataTransfer.getData('event-id');
-        const event = calendar.eventModel.byId(id);
+        const event = calendar.eventModel.byUid(id);
         if (!event) return;
 
         const { date, resourceId } = parseCell(cell);
         const duration = event.end - event.start;
-        const updated = calendar.updateEvent(id, {
+        const oldEvent = event._clone();
+        const updated = calendar._changeEvent(event, {
           start: date,
           end: new Date(date.getTime() + duration),
           resourceId,
@@ -67,9 +50,12 @@ export default function interactionPlugin(calendar) {
 
         if (updated) {
           const resource = calendar.resourceModel.byId(resourceId);
-          const payload = { event: updated, date, resourceId: resourceId || null, resource };
-          calendar.options.eventDrop?.(payload);
-          calendar.options.eventDrag?.(payload);
+          const payload = {
+            event: updated, oldEvent, date, resourceId: resourceId || null, resource, relatedEvents: [], jsEvent: e, view: calendar.view,
+            revert: () => calendar._changeEvent(updated, { start: oldEvent.start, end: oldEvent.end, resourceId: oldEvent.resourceId }),
+          };
+          calendar._emit('eventDrop', payload);
+          calendar._emit('eventChange', payload);
         }
       };
     });
@@ -86,8 +72,7 @@ export default function interactionPlugin(calendar) {
         startEvent.stopPropagation();
 
         const eventEl = handle.closest('.ec-event');
-        const eventId = eventEl.dataset.eventId;
-        const original = calendar.eventModel.byId(eventId);
+        const original = calendar.eventModel.byUid(eventEl.dataset.eventUid);
         if (!original) return;
 
         const originX = startEvent.clientX;
@@ -101,8 +86,8 @@ export default function interactionPlugin(calendar) {
           const newEnd = new Date(originEnd.getTime() + snappedMs);
           if (newEnd <= original.start) return;
 
-          const updated = calendar.updateEvent(eventId, { end: newEnd });
-          if (updated) calendar.options.eventResize?.({ event: updated, end: newEnd });
+          const updated = calendar._changeEvent(original, { end: newEnd });
+          if (updated) calendar._emit('eventResize', { event: updated, end: newEnd, view: calendar.view, jsEvent: moveEvent });
         };
 
         const up = () => {
@@ -118,8 +103,8 @@ export default function interactionPlugin(calendar) {
 
   return {
     bind(root) {
+      if (calendar.mode !== 'timeline') return;
       bindCellClicks(root);
-      bindEventClicks(root);
       bindDrag(root);
       bindResize(root);
     },

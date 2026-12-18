@@ -1,10 +1,12 @@
 {
   "name": "@brinda_yawa/easycal",
-  "version": "1.0.18",
+  "version": "1.1.0",
   "description": "A lightweight, zero-dependency JavaScript calendar library",
   "type": "module",
   "main": "dist/easycal.cjs.js",
   "module": "dist/easycal.esm.js",
+  "unpkg": "dist/easycal.global.js",
+  "jsdelivr": "dist/easycal.global.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
@@ -12,7 +14,8 @@
       "require": "./dist/easycal.cjs.js",
       "types": "./dist/index.d.ts"
     },
-    "./style.css": "./dist/easycal.css"
+    "./style.css": "./dist/easycal.css",
+    "./global": "./dist/easycal.global.js"
   },
   "files": [
     "dist",
@@ -24,12 +27,14 @@
   "scripts": {
     "build": "pnpm run build:js && pnpm run build:types",
     "build:js": "rollup -c",
-    "build:types": "tsc --emitDeclarationOnly"
+    "build:types": "tsc --emitDeclarationOnly",
+    "test": "node --test test/browser.test.mjs"
   },
   "license": "MIT",
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.0.2",
     "@rollup/plugin-node-resolve": "^16.0.3",
+    "puppeteer-core": "^24.0.0",
     "rollup": "^4.0.0",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-typescript2": "^0.36.0",

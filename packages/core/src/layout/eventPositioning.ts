@@ -6,7 +6,7 @@ export function layoutEvents({ events, resources, viewStart, viewEnd, rowHeight,
   const byResource = new Map(resources.map((r, i) => [r._id, { resource: r, index: i, events: [] }]));
 
   events.forEach(event => {
-    const bucket = byResource.get(event.resourceId);
+    const bucket = byResource.get(String(event.resourceId));
     if (bucket) bucket.events.push(event);
   });
 

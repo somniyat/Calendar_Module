@@ -125,6 +125,20 @@ const [events, setEvents] = useState(initialEvents);
 
 Passing a new array (for example after fetching from an API) replaces the calendar's events.
 
+## Event sources and content in JSX
+
+`events` also accepts a function or a JSON feed URL, and every core option can be passed as a prop. Keep the function stable with `useCallback`: a new reference reloads the events.
+
+```tsx
+const load = useCallback((info, success, failure) => {
+  fetchEvents(info.start, info.end).then(success, failure);
+}, []);
+
+<EasyCal events={load} eventContent={({ event }) => <b>{event.title}</b>} />
+```
+
+JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the other `*Content` options is rendered to static markup: handlers such as `onClick` inside it do not run. Use `eventClick` instead.
+
 ## Resources and `resourceFieldMap`
 
 `resourceFieldMap` only supports `id` and `label`:
@@ -174,6 +188,9 @@ const ref = useRef<EasyCalRef>(null);
 ref.current?.next();
 ref.current?.gotoDate('2026-04-10');
 ref.current?.changeView('resourceTimelineDay');
+ref.current?.refetchEvents();
+ref.current?.select('2026-04-10');
+ref.current?.getInstance(); // the core calendar
 ```
 
 ## Build
