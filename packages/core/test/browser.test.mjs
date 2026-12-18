@@ -1,5 +1,5 @@
 // Drives the built library in a real Chrome (default install, or CHROME_PATH).
-//   pnpm --filter @brinda_yawa/easycal build && pnpm --filter @brinda_yawa/easycal test
+//   pnpm --filter @somniyat/omnicalendar build && pnpm --filter @somniyat/omnicalendar test
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,13 +29,13 @@ beforeEach(async () => {
   await page.emulateTimezone('Europe/Zurich');
   await page.setViewport({ width: 1200, height: 900 });
   await page.setContent('<!doctype html><html><body style="margin:0"><div id="cal" class="host"></div></body></html>');
-  await page.addStyleTag({ path: path.join(dist, 'easycal.css') });
-  await page.addScriptTag({ path: path.join(dist, 'easycal.global.js') });
+  await page.addStyleTag({ path: path.join(dist, 'omnicalendar.css') });
+  await page.addScriptTag({ path: path.join(dist, 'omnicalendar.global.js') });
   await page.evaluate(() => { window.log = []; });
 });
 
 /** Creates the calendar in the page. `options` is source text, so that it can hold functions. */
-const make = options => page.evaluate(`window.cal = new EasyCal('#cal', Object.assign({ locale: 'fr', plugins: ['interaction'], initialDate: '2026-12-16', now: '2026-12-16T10:15:00' }, ${options})); undefined`);
+const make = options => page.evaluate(`window.cal = new OmniCalendar('#cal', Object.assign({ locale: 'fr', plugins: ['interaction'], initialDate: '2026-12-16', now: '2026-12-16T10:15:00' }, ${options})); undefined`);
 const texts = selector => page.$$eval(selector, els => els.filter(e => !e.hidden).map(e => e.textContent));
 const count = selector => page.$$eval(selector, els => els.filter(e => !e.hidden).length);
 const log = () => page.evaluate(() => JSON.parse(JSON.stringify(window.log)));
@@ -373,7 +373,7 @@ test('event API and onEventsChange', async () => {
 test('external dragging', async () => {
   await page.evaluate(() => {
     document.body.insertAdjacentHTML('afterbegin', '<div id="box"><span class="it" data-event=\'{"title":"Ext","duration":"02:00","startTime":"14:00"}\'>Ext</span></div>');
-    window.draggable = new EasyCal.Draggable('#box', { itemSelector: '.it' });
+    window.draggable = new OmniCalendar.Draggable('#box', { itemSelector: '.it' });
   });
   await make(`{ droppable: true, drop: i => log.push(i.dateStr.slice(0, 16)), eventReceive: i => log.push(i.event.title) }`);
   await drag(await center('.it'), await cell('2026-12-11'));

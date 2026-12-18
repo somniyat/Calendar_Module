@@ -10,7 +10,7 @@ import CalendarCore from './core/calendarCore';
 class Calendar extends CalendarCore {}
 
 if (typeof window !== 'undefined') {
-  window.EasyCal = Calendar;
+  window.OmniCalendar = Calendar;
 }
 
 export default Calendar;

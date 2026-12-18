@@ -347,7 +347,7 @@ export default function pointerPlugin(cal) {
 
 /**
  * Makes the children of a container droppable on calendars that have `droppable: true`.
- * new EasyCal.Draggable(el, { itemSelector: '.item', eventData: el => ({ title: el.textContent }) })
+ * new OmniCalendar.Draggable(el, { itemSelector: '.item', eventData: el => ({ title: el.textContent }) })
  * Without eventData, the data-event attribute (JSON) is used.
  */
 export class Draggable {

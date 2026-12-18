@@ -1,21 +1,24 @@
 {
-  "name": "@brinda_yawa/easycal",
+  "name": "@somniyat/omnicalendar",
   "version": "1.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "A lightweight, zero-dependency JavaScript calendar library",
   "type": "module",
-  "main": "dist/easycal.cjs.js",
-  "module": "dist/easycal.esm.js",
-  "unpkg": "dist/easycal.global.js",
-  "jsdelivr": "dist/easycal.global.js",
+  "main": "dist/omnicalendar.cjs",
+  "module": "dist/omnicalendar.esm.js",
+  "unpkg": "dist/omnicalendar.global.js",
+  "jsdelivr": "dist/omnicalendar.global.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/easycal.esm.js",
-      "require": "./dist/easycal.cjs.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/omnicalendar.esm.js",
+      "require": "./dist/omnicalendar.cjs"
     },
-    "./style.css": "./dist/easycal.css",
-    "./global": "./dist/easycal.global.js"
+    "./style.css": "./dist/omnicalendar.css",
+    "./global": "./dist/omnicalendar.global.js"
   },
   "files": [
     "dist",

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EasyCal Core Demo</title>
-  <link rel="stylesheet" href="/packages/core/dist/easycal.css" />
+  <title>OmniCalendar Core Demo</title>
+  <link rel="stylesheet" href="/packages/core/dist/omnicalendar.css" />
   <style>
     body { margin: 0; background: #f3f4f6; font-family: Inter, sans-serif; color: #111827; }
     .wrap { max-width: 1400px; margin: 16px auto; padding: 0 12px; }
@@ -21,7 +21,7 @@
 <body>
   <div class="wrap">
     <div class="header">
-      <h1 style="margin:0;font-size:20px;">EasyCal Core Demo</h1>
+      <h1 style="margin:0;font-size:20px;">OmniCalendar Core Demo</h1>
       <div class="controls">
         <label>Mode
           <select id="modeSwitch">
@@ -55,7 +55,7 @@
     <div id="calendar"></div>
   </div>
 
-  <script src="/packages/core/dist/easycal.global.js"></script>
+  <script src="/packages/core/dist/omnicalendar.global.js"></script>
   <script>
     const STANDARD_VIEWS = ['month', 'week', 'day'];
     const TIMELINE_VIEWS = ['resourceTimelineDay', 'resourceTimelineWeek', 'resourceTimelineMonth'];
@@ -159,7 +159,7 @@
       const defaultView = populateViewOptions(mode, viewSwitch.value);
       const resourceConfig = getResourceConfig();
 
-      cal = new EasyCal('#calendar', {
+      cal = new OmniCalendar('#calendar', {
         mode,
         defaultView,
         initialDate: new Date('2026-03-30T00:00:00'),

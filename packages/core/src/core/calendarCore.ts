@@ -36,7 +36,7 @@ let calendarCounter = 0;
 export default class CalendarCore {
   constructor(el, options = {}) {
     this.el = typeof el === 'string' ? document.querySelector(el) : el;
-    if (!this.el) throw new Error('[EasyCal] element not found');
+    if (!this.el) throw new Error('[OmniCalendar] element not found');
 
     this.uid = ++calendarCounter;
     this.options = { ...DEFAULT_OPTIONS, ...normalizeOptions(options) };
@@ -187,7 +187,7 @@ export default class CalendarCore {
         if (this._destroyed || request !== source.request || !this._sources.includes(source)) return;
         if (error) {
           source.fetched = null;
-          console.warn('[EasyCal] event source failed:', error);
+          console.warn('[OmniCalendar] event source failed:', error);
           source.meta.failure?.(error);
           this._emit('eventSourceFailure', error);
           return;
@@ -276,7 +276,7 @@ export default class CalendarCore {
   getEventById(id) { return this.eventModel.byId(id); }
 
   /** With `replace`, `patch` is the complete former definition of the event (used by revert). */
-  _changeEvent(event, patch, { replace = false, allDay } = {}) {
+  _changeEvent(event, patch, { replace = false, allDay = undefined } = {}) {
     const target = this.eventModel.byUid(event._uid);
     if (!target) return null;
     if (replace) Object.assign(target, { raw: {}, allDay });

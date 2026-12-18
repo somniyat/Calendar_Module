@@ -1,2 +1,2 @@
-export { default as EasyCal } from './EasyCal';
-export type { EasyCalProps, EasyCalRef, EasyCalResourceFieldMap, EasyCalResourceRenderer, EasyCalEventFormContext, EasyCalEventsChangeInfo } from './EasyCal';
+export { default as OmniCalendar } from './OmniCalendar';
+export type { OmniCalendarProps, OmniCalendarRef, OmniCalendarResourceFieldMap, OmniCalendarResourceRenderer, OmniCalendarEventFormContext, OmniCalendarEventsChangeInfo } from './OmniCalendar';

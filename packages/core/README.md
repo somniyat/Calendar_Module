@@ -1,4 +1,6 @@
-# @brinda_yawa/easycal
+# @somniyat/omnicalendar
+
+> Based on [`@brinda_yawa/easycal`](https://www.npmjs.com/package/@brinda_yawa/easycal) (MIT), and published separately from it.
 
 A lightweight, zero-dependency JavaScript calendar library with:
 
@@ -9,16 +11,16 @@ A lightweight, zero-dependency JavaScript calendar library with:
 ## Installation
 
 ```bash
-npm install @brinda_yawa/easycal
+npm install @somniyat/omnicalendar
 ```
 
 ## Quick start
 
 ```js
-import EasyCal from '@brinda_yawa/easycal';
-import '@brinda_yawa/easycal/style.css';
+import OmniCalendar from '@somniyat/omnicalendar';
+import '@somniyat/omnicalendar/style.css';
 
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   mode: 'standard',
   defaultView: 'month',
   events: []
@@ -27,17 +29,17 @@ const cal = new EasyCal('#calendar', {
 
 ## Without a bundler
 
-`dist/easycal.global.js` is a plain script that defines `window.EasyCal`:
+`dist/omnicalendar.global.js` is a plain script that defines `window.OmniCalendar`:
 
 ```html
-<link rel="stylesheet" href="easycal.css">
-<script src="easycal.global.js"></script>
+<link rel="stylesheet" href="omnicalendar.css">
+<script src="omnicalendar.global.js"></script>
 <script>
-  const cal = new EasyCal('#calendar', { plugins: ['interaction'], locale: 'fr', events: '/api/events' });
+  const cal = new OmniCalendar('#calendar', { plugins: ['interaction'], locale: 'fr', events: '/api/events' });
 </script>
 ```
 
-Do not load `easycal.cjs.js` with a `<script>` tag: it expects `module`.
+Do not load `omnicalendar.cjs` with a `<script>` tag: it expects `module`.
 
 ## Coming from FullCalendar
 
@@ -52,9 +54,9 @@ Option, callback and view names follow FullCalendar v6. The main v3/v4 names are
 | Event sources | array, function (callback or promise), JSON feed URL, `eventSources`, `extraParams`, `lazyFetching`, `loading`, `eventSourceFailure` |
 | Events | recurring (`daysOfWeek`, `startTime`, `startRecur`...), `groupId`, `display: 'background'` / `'inverse-background'`, `url`, `extendedProps`, colors, `classNames` |
 | Many events | `dayMaxEvents` (number, or `true` to fit the height), `dayMaxEventRows`, `moreLinkClick`, popover |
-| Interaction | drag, resize, `eventResizableFromStart`, `dateClick`, `selectable`, `eventOverlap`, `eventConstraint`, `eventAllow`, `selectAllow`, `droppable` with `EasyCal.Draggable` |
+| Interaction | drag, resize, `eventResizableFromStart`, `dateClick`, `selectable`, `eventOverlap`, `eventConstraint`, `eventAllow`, `selectAllow`, `droppable` with `OmniCalendar.Draggable` |
 | Render hooks | `eventContent`, `eventClassNames`, `eventDidMount`, `eventWillUnmount`, and the same for `dayCell`, `dayHeader`, `slotLabel`... |
-| Languages | English, French, German, Italian; others with `EasyCal.addLocale('es', { today: 'Hoy' })`. Dates use `Intl` in any language. |
+| Languages | English, French, German, Italian; others with `OmniCalendar.addLocale('es', { today: 'Hoy' })`. Dates use `Intl` in any language. |
 
 ### Not supported
 
@@ -71,7 +73,7 @@ Option, callback and view names follow FullCalendar v6. The main v3/v4 names are
 ## Event sources
 
 ```js
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   events(info, success, failure) {
     load(info.start, info.end).then(success, failure);
   },
@@ -96,8 +98,9 @@ eventContent: ({ event, timeText }) => {
 }
 ```
 
-## Upgrading from 1.0
+## Upgrading from `@brinda_yawa/easycal` 1.0
 
+- The class, the global variable and the React component are named `OmniCalendar` instead of `EasyCal`. CSS classes keep the `ec-` prefix.
 - An event without an end lasts 1 hour (`defaultTimedEventDuration`); it used to run until the end of the day. An end that is not after the start is ignored.
 - `'2026-12-16'` is read as a local, all-day date.
 - `selectable` is `false` by default (it had no effect before).
@@ -106,10 +109,10 @@ eventContent: ({ event, timeText }) => {
 
 ## Event Form Customization
 
-Use `eventFormRenderer` to override create/edit form UI while keeping EasyCal's internal create/update/delete logic:
+Use `eventFormRenderer` to override create/edit form UI while keeping OmniCalendar's internal create/update/delete logic:
 
 ```js
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   mode: 'timeline',
   defaultView: 'resourceTimelineWeek',
   eventFormRenderer: (context) => {
@@ -154,7 +157,7 @@ Behavior:
 - `dateClick` opens **create mode** with prefilled `date` and `resourceId`.
 - `eventClick` opens **edit mode** with the selected `event`.
 - `resourceId` is normalized and passed in standard/timeline payloads.
-- Internal event lifecycle stays centralized in EasyCal (`addEvent`, `updateEvent`, `removeEvent`).
+- Internal event lifecycle stays centralized in OmniCalendar (`addEvent`, `updateEvent`, `removeEvent`).
 
 ## Event hooks
 
@@ -167,7 +170,7 @@ All hooks are supported and normalized:
 - `onEventsChange(events, info)`: called after an event is added, updated or removed, whether from the popup, a drag/resize or the API (`addEvent`, `updateEvent`, `removeEvent`). `events` is the full current list as plain objects (same shape as the `events` option, with `start`/`end` as `Date`). `info` is `{ action: 'add' | 'update' | 'remove', event }`. It is **not** called when events are loaded through the `events` option, an event source or `setOptions`.
 
 ```js
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   events,
   onEventsChange: (events, { action }) => saveToServer(events),
 });
@@ -194,7 +197,7 @@ Custom views: `views: { fourDays: { type: 'timeGrid', duration: { days: 4 }, but
 Resources work out of the box with a minimal structure:
 
 ```js
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   mode: 'timeline',
   defaultView: 'resourceTimelineDay',
   resources: [
@@ -224,15 +227,15 @@ const resources = [
 
 ## `resourceFieldMap`
 
-Maps your resource fields to the ones EasyCal reads. Only two keys are supported:
+Maps your resource fields to the ones OmniCalendar reads. Only two keys are supported:
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `id` | `id` | Field used as the resource id (matched with `event.resourceId`). |
-| `label` | `title` | Field used as the displayed label. If missing, EasyCal falls back to `title`, `label`, `name`, then the id. |
+| `label` | `title` | Field used as the displayed label. If missing, OmniCalendar falls back to `title`, `label`, `name`, then the id. |
 
 ```js
-new EasyCal('#calendar', {
+new OmniCalendar('#calendar', {
   mode: 'timeline',
   resources: [{ code: 'R1', name: 'Room 1' }],
   resourceFieldMap: { id: 'code', label: 'name' },
@@ -244,7 +247,7 @@ new EasyCal('#calendar', {
 Use `resourceRenderer` to fully control each resource row cell:
 
 ```js
-const cal = new EasyCal('#calendar', {
+const cal = new OmniCalendar('#calendar', {
   mode: 'timeline',
   defaultView: 'resourceTimelineWeek',
   resources,
@@ -302,8 +305,8 @@ cal.destroy()
 ## Tests
 
 ```bash
-pnpm --filter @brinda_yawa/easycal build
-pnpm --filter @brinda_yawa/easycal test
+pnpm --filter @somniyat/omnicalendar build
+pnpm --filter @somniyat/omnicalendar test
 ```
 
 The tests drive the built file in an installed Chrome through `puppeteer-core`.

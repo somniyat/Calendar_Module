@@ -97,7 +97,7 @@ function item(cal, name, titleId) {
 
   const spec = resolveView(name, cal.options);
   if (!spec) {
-    console.warn(`[EasyCal] unknown toolbar item: ${name}`);
+    console.warn(`[OmniCalendar] unknown toolbar item: ${name}`);
     return null;
   }
   const label = viewLabel(cal, name);

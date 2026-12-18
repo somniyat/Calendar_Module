@@ -1,16 +1,16 @@
-# EasyCal Monorepo
+# OmniCalendar Monorepo
 
 This repository is now a workspace monorepo with two publishable packages:
 
-- `@brinda_yawa/easycal` (framework-agnostic core)
-- `@brinda_yawa/easycal-react` (React wrapper)
+- `@somniyat/omnicalendar` (framework-agnostic core)
+- `@somniyat/omnicalendar-react` (React wrapper)
 
 ## Workspace layout
 
 ```txt
 packages/
-  core/            # @brinda_yawa/easycal
-  easycal-react/   # @brinda_yawa/easycal-react
+  core/            # @somniyat/omnicalendar
+  easycal-react/   # @somniyat/omnicalendar-react
 pnpm-workspace.yaml
 ```
 
@@ -28,8 +28,8 @@ nvm use 20.19.0
 rm -rf node_modules packages/*/node_modules pnpm-lock.yaml
 pnpm store prune
 pnpm install
-pnpm --filter @brinda_yawa/easycal build
-pnpm --filter @brinda_yawa/easycal-react build
+pnpm --filter @somniyat/omnicalendar build
+pnpm --filter @somniyat/omnicalendar-react build
 ```
 
 The workspace now enforces Node 20.x during install (`preinstall` + `engine-strict`) so unsupported versions such as Node 23 fail fast with a clear recovery message.
@@ -37,11 +37,11 @@ The workspace now enforces Node 20.x during install (`preinstall` + `engine-stri
 ## React wrapper usage
 
 ```tsx
-import { EasyCal } from '@brinda_yawa/easycal-react';
+import { OmniCalendar } from '@somniyat/omnicalendar-react';
 
 export function CalendarPage() {
   return (
-    <EasyCal
+    <OmniCalendar
       mode="timeline"
       defaultView="resourceTimelineWeek"
       events={[]}

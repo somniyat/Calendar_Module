@@ -1,5 +1,5 @@
 {
-  "name": "easycal-monorepo",
+  "name": "omnicalendar-monorepo",
   "private": true,
   "version": "1.0.0",
   "packageManager": "pnpm@9.12.0",
@@ -13,8 +13,8 @@
   "scripts": {
     "preinstall": "node ./scripts/check-node.js",
     "build": "pnpm -r build",
-    "build:core": "pnpm --filter @brinda_yawa/easycal build",
-    "build:react": "pnpm --filter @brinda_yawa/easycal-react build",
-    "demo": "pnpm --filter @brinda_yawa/easycal build && node server.js"
+    "build:core": "pnpm --filter @somniyat/omnicalendar build",
+    "build:react": "pnpm --filter @somniyat/omnicalendar-react build",
+    "demo": "pnpm --filter @somniyat/omnicalendar build && node server.js"
   }
 }

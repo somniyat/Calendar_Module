@@ -7,21 +7,22 @@ export default {
     input: 'src/index.ts',
     output: [
         {
-            file: 'dist/easycal.cjs.js',
+            // .cjs: the package is "type": "module", a .js file would be read as ESM.
+            file: 'dist/omnicalendar.cjs',
             format: 'cjs',
             exports: 'default',
             sourcemap: true
         },
         {
-            file: 'dist/easycal.esm.js',
+            file: 'dist/omnicalendar.esm.js',
             format: 'esm',
             sourcemap: true
         },
         {
-            // For a plain <script src>: defines window.EasyCal.
-            file: 'dist/easycal.global.js',
+            // For a plain <script src>: defines window.OmniCalendar.
+            file: 'dist/omnicalendar.global.js',
             format: 'iife',
-            name: 'EasyCal',
+            name: 'OmniCalendar',
             exports: 'default',
             sourcemap: true
         }
@@ -36,7 +37,7 @@ export default {
             clean: true
         }),
         postcss({
-            extract: 'easycal.css',
+            extract: 'omnicalendar.css',
             minimize: true,
             sourceMap: true
         }),

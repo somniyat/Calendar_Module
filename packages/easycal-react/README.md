@@ -1,11 +1,13 @@
-# @brinda_yawa/easycal-react
+# @somniyat/omnicalendar-react
 
-React wrapper for `@brinda_yawa/easycal`.
+> Based on [`@brinda_yawa/easycal-react`](https://www.npmjs.com/package/@brinda_yawa/easycal-react) (MIT), and published separately from it.
+
+React wrapper for `@somniyat/omnicalendar`.
 
 ## Installation
 
 ```bash
-npm install @brinda_yawa/easycal @brinda_yawa/easycal-react
+npm install @somniyat/omnicalendar @somniyat/omnicalendar-react
 ```
 
 > `react` and `react-dom` 18+ are required peer dependencies.
@@ -13,12 +15,12 @@ npm install @brinda_yawa/easycal @brinda_yawa/easycal-react
 ## Usage
 
 ```tsx
-import { EasyCal } from '@brinda_yawa/easycal-react';
-import '@brinda_yawa/easycal/style.css';
+import { OmniCalendar } from '@somniyat/omnicalendar-react';
+import '@somniyat/omnicalendar/style.css';
 
 export default function CalendarPage() {
   return (
-    <EasyCal
+    <OmniCalendar
       mode="timeline"
       defaultView="resourceTimelineWeek"
       resources={[
@@ -41,10 +43,10 @@ export default function CalendarPage() {
 
 ## Event Form Customization
 
-`eventFormRenderer` accepts JSX/ReactNode. It is converted to static markup for the core popup while EasyCal retains internal save/update/delete behavior.
+`eventFormRenderer` accepts JSX/ReactNode. It is converted to static markup for the core popup while OmniCalendar retains internal save/update/delete behavior.
 
 ```tsx
-<EasyCal
+<OmniCalendar
   mode="timeline"
   defaultView="resourceTimelineDay"
   eventFormRenderer={(context) => (
@@ -70,7 +72,7 @@ export default function CalendarPage() {
 ### Context Object Explained
 
 ```ts
-type EasyCalEventFormContext = {
+type OmniCalendarEventFormContext = {
   mode: 'create' | 'edit';
   event?: any;
   date?: Date;
@@ -106,7 +108,7 @@ All can be passed as React props and remain synced without re-initializing the c
 ```tsx
 const [view, setView] = useState('week');
 
-<EasyCal view={view} events={events} />
+<OmniCalendar view={view} events={events} />
 <button onClick={() => setView('month')}>Month</button>
 ```
 
@@ -117,7 +119,7 @@ const [view, setView] = useState('week');
 ```tsx
 const [events, setEvents] = useState(initialEvents);
 
-<EasyCal
+<OmniCalendar
   events={events}
   onEventsChange={(next) => setEvents(next)}
 />
@@ -134,7 +136,7 @@ const load = useCallback((info, success, failure) => {
   fetchEvents(info.start, info.end).then(success, failure);
 }, []);
 
-<EasyCal events={load} eventContent={({ event }) => <b>{event.title}</b>} />
+<OmniCalendar events={load} eventContent={({ event }) => <b>{event.title}</b>} />
 ```
 
 JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the other `*Content` options is rendered to static markup: handlers such as `onClick` inside it do not run. Use `eventClick` instead.
@@ -147,7 +149,7 @@ JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the oth
 - `label` defaults to `title` (then falls back to `label`, `name`, and the id).
 
 ```tsx
-<EasyCal
+<OmniCalendar
   mode="timeline"
   resources={[{ code: 'R1', name: 'Room 1' }]}
   resourceFieldMap={{ id: 'code', label: 'name' }}
@@ -159,7 +161,7 @@ JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the oth
 ### Resource-aware creation
 
 ```tsx
-<EasyCal
+<OmniCalendar
   mode="timeline"
   defaultView="resourceTimelineWeek"
   dateClick={(info) => console.log('create on resource', info.resourceId)}
@@ -169,7 +171,7 @@ JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the oth
 ### Edit + delete
 
 ```tsx
-<EasyCal
+<OmniCalendar
   eventClick={(info) => console.log('editing', info.event)}
   eventFormRenderer={(ctx) => (
     <div>
@@ -183,7 +185,7 @@ JSX returned by `eventContent`, `dayCellContent`, `dayHeaderContent` and the oth
 ## Ref / imperative API
 
 ```tsx
-const ref = useRef<EasyCalRef>(null);
+const ref = useRef<OmniCalendarRef>(null);
 
 ref.current?.next();
 ref.current?.gotoDate('2026-04-10');
@@ -198,7 +200,7 @@ ref.current?.getInstance(); // the core calendar
 From repository root:
 
 ```bash
-pnpm --filter @brinda_yawa/easycal-react build
+pnpm --filter @somniyat/omnicalendar-react build
 ```
 
 ## License

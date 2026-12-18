@@ -138,7 +138,7 @@ export class EventModel {
     if (!data || data === false) return null;
     const normalized = normalizeEvent(data, this._nextId, { ...this._settings, source });
     if (isValidDate(normalized.start)) return normalized;
-    console.warn('[EasyCal] event ignored, invalid start date:', event);
+    console.warn('[OmniCalendar] event ignored, invalid start date:', event);
     return null;
   }
 

@@ -34,7 +34,7 @@ importers:
 
   packages/easycal-react:
     dependencies:
-      '@brinda_yawa/easycal':
+      '@somniyat/omnicalendar':
         specifier: workspace:^1.1.0
         version: link:../core
       react:

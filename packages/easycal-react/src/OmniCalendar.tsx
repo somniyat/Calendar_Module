@@ -8,30 +8,30 @@ import {
   type ReactNode,
 } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import EasyCalCore from '@brinda_yawa/easycal';
+import OmniCalendarCore from '@somniyat/omnicalendar';
 
-export type EasyCalEventInfo = {
+export type OmniCalendarEventInfo = {
   date?: Date;
   resourceId?: string | null;
   event?: unknown;
   [key: string]: unknown;
 };
 
-export type EasyCalResourceFieldMap = {
+export type OmniCalendarResourceFieldMap = {
   /** Field read as the resource id. Default: `id`. */
   id?: string;
   /** Field read as the resource label. Default: `title`. */
   label?: string;
 };
 
-export type EasyCalEventsChangeInfo = {
+export type OmniCalendarEventsChangeInfo = {
   action: 'add' | 'update' | 'remove';
   event: any;
 };
 
-export type EasyCalResourceRenderer = (resource: any) => ReactNode | HTMLElement | string;
+export type OmniCalendarResourceRenderer = (resource: any) => ReactNode | HTMLElement | string;
 
-export type EasyCalEventFormContext = {
+export type OmniCalendarEventFormContext = {
   mode: 'create' | 'edit';
   event?: any;
   date?: Date;
@@ -42,7 +42,7 @@ export type EasyCalEventFormContext = {
   close: () => void;
 };
 
-export type EasyCalProps = {
+export type OmniCalendarProps = {
   initialDate?: string | Date;
   /** View used on mount (ignored when `view` is set). */
   initialView?: string;
@@ -58,20 +58,20 @@ export type EasyCalProps = {
   className?: string;
   style?: CSSProperties;
   resources?: any[];
-  resourceRenderer?: EasyCalResourceRenderer;
-  resourceFieldMap?: EasyCalResourceFieldMap;
-  eventFormRenderer?: (context: EasyCalEventFormContext) => ReactNode;
-  onDateChange?: (info: EasyCalEventInfo) => void;
-  dateClick?: (info: EasyCalEventInfo) => void;
-  eventClick?: (info: EasyCalEventInfo) => void;
-  eventDrop?: (info: EasyCalEventInfo) => void;
-  eventResize?: (info: EasyCalEventInfo) => void;
+  resourceRenderer?: OmniCalendarResourceRenderer;
+  resourceFieldMap?: OmniCalendarResourceFieldMap;
+  eventFormRenderer?: (context: OmniCalendarEventFormContext) => ReactNode;
+  onDateChange?: (info: OmniCalendarEventInfo) => void;
+  dateClick?: (info: OmniCalendarEventInfo) => void;
+  eventClick?: (info: OmniCalendarEventInfo) => void;
+  eventDrop?: (info: OmniCalendarEventInfo) => void;
+  eventResize?: (info: OmniCalendarEventInfo) => void;
   /** Called after the popup, drag/resize or the ref API adds, updates or removes an event. */
-  onEventsChange?: (events: any[], info: EasyCalEventsChangeInfo) => void;
+  onEventsChange?: (events: any[], info: OmniCalendarEventsChangeInfo) => void;
   [key: string]: any;
 };
 
-export type EasyCalRef = {
+export type OmniCalendarRef = {
   getInstance: () => any;
   prev: () => void;
   next: () => void;
@@ -98,14 +98,14 @@ function normalizeDate(value: string | Date): string | null {
   return localDay(date);
 }
 
-function normalizeInfo(info: EasyCalEventInfo) {
+function normalizeInfo(info: OmniCalendarEventInfo) {
   return {
     ...info,
     resourceId: info?.resourceId ?? null,
   };
 }
 
-function toCoreResourceRenderer(renderer?: EasyCalResourceRenderer) {
+function toCoreResourceRenderer(renderer?: OmniCalendarResourceRenderer) {
   if (typeof renderer !== 'function') return undefined;
 
   return (resource: any) => {
@@ -117,10 +117,10 @@ function toCoreResourceRenderer(renderer?: EasyCalResourceRenderer) {
   };
 }
 
-function toCoreEventFormRenderer(renderer?: (context: EasyCalEventFormContext) => ReactNode) {
+function toCoreEventFormRenderer(renderer?: (context: OmniCalendarEventFormContext) => ReactNode) {
   if (typeof renderer !== 'function') return undefined;
 
-  return (context: EasyCalEventFormContext) => {
+  return (context: OmniCalendarEventFormContext) => {
     const result = renderer(context);
     if (typeof result === 'string' || result instanceof HTMLElement) return result;
     if (result == null || typeof result === 'boolean') return '';
@@ -140,13 +140,13 @@ function toCoreContent(value: any): any {
   return isValidElement(value) ? { html: renderToStaticMarkup(value) } : value;
 }
 
-function contentOptions(props: EasyCalProps) {
+function contentOptions(props: OmniCalendarProps) {
   const options: Record<string, any> = {};
   CONTENT_HOOKS.forEach(name => { if (props[name] != null) options[name] = toCoreContent(props[name]); });
   return options;
 }
 
-function buildBoundOptions(propsRef: React.MutableRefObject<EasyCalProps>, lastAppliedDateRef: React.MutableRefObject<string | null>) {
+function buildBoundOptions(propsRef: React.MutableRefObject<OmniCalendarProps>, lastAppliedDateRef: React.MutableRefObject<string | null>) {
   const { view, ...rest } = propsRef.current;
   return {
     ...rest,
@@ -154,25 +154,25 @@ function buildBoundOptions(propsRef: React.MutableRefObject<EasyCalProps>, lastA
     initialView: view ?? rest.initialView,
     resourceRenderer: toCoreResourceRenderer(propsRef.current.resourceRenderer),
     eventFormRenderer: toCoreEventFormRenderer(propsRef.current.eventFormRenderer),
-    onDateChange: (info: EasyCalEventInfo) => {
+    onDateChange: (info: OmniCalendarEventInfo) => {
       if (info?.date instanceof Date && !Number.isNaN(info.date.getTime())) {
         lastAppliedDateRef.current = localDay(info.date);
       }
       propsRef.current.onDateChange?.(normalizeInfo(info));
     },
-    dateClick: (info: EasyCalEventInfo) => propsRef.current.dateClick?.(normalizeInfo(info)),
+    dateClick: (info: OmniCalendarEventInfo) => propsRef.current.dateClick?.(normalizeInfo(info)),
     // Left out when absent, so that events without a handler do not look clickable.
-    eventClick: propsRef.current.eventClick ? (info: EasyCalEventInfo) => propsRef.current.eventClick?.(normalizeInfo(info)) : undefined,
-    eventDrop: (info: EasyCalEventInfo) => propsRef.current.eventDrop?.(normalizeInfo(info)),
-    eventResize: (info: EasyCalEventInfo) => propsRef.current.eventResize?.(normalizeInfo(info)),
-    onEventsChange: (events: any[], info: EasyCalEventsChangeInfo) => propsRef.current.onEventsChange?.(events, info),
+    eventClick: propsRef.current.eventClick ? (info: OmniCalendarEventInfo) => propsRef.current.eventClick?.(normalizeInfo(info)) : undefined,
+    eventDrop: (info: OmniCalendarEventInfo) => propsRef.current.eventDrop?.(normalizeInfo(info)),
+    eventResize: (info: OmniCalendarEventInfo) => propsRef.current.eventResize?.(normalizeInfo(info)),
+    onEventsChange: (events: any[], info: OmniCalendarEventsChangeInfo) => propsRef.current.onEventsChange?.(events, info),
   };
 }
 
-const EasyCal = forwardRef<EasyCalRef, EasyCalProps>(function EasyCal(props, ref) {
+const OmniCalendar = forwardRef<OmniCalendarRef, OmniCalendarProps>(function OmniCalendar(props, ref) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<any>(null);
-  const propsRef = useRef<EasyCalProps>(props);
+  const propsRef = useRef<OmniCalendarProps>(props);
   const lastAppliedDateRef = useRef<string | null>(null);
   const lastEventsRef = useRef<any>(undefined);
   const lastSourcesRef = useRef<any[] | undefined>(undefined);
@@ -200,7 +200,7 @@ const EasyCal = forwardRef<EasyCalRef, EasyCalProps>(function EasyCal(props, ref
   useEffect(() => {
     if (!containerRef.current) return;
 
-    instanceRef.current = new (EasyCalCore as any)(containerRef.current, buildBoundOptions(propsRef, lastAppliedDateRef));
+    instanceRef.current = new (OmniCalendarCore as any)(containerRef.current, buildBoundOptions(propsRef, lastAppliedDateRef));
     lastEventsRef.current = propsRef.current.events;
     lastSourcesRef.current = propsRef.current.eventSources;
     lastResourcesRef.current = propsRef.current.resources;
@@ -258,4 +258,4 @@ const EasyCal = forwardRef<EasyCalRef, EasyCalProps>(function EasyCal(props, ref
   return <div ref={containerRef} className={props.className} style={props.style} />;
 });
 
-export default EasyCal;
+export default OmniCalendar;
